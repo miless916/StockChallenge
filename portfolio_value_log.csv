@@ -111,3 +111,6 @@ Date,Source,Daily_Return_Pct,Portfolio_Value,Prompt_Version
 2026-11-27,Gemini,2.088,1021.46,v2_no_mag7_diversify
 2026-11-27,ChatGPT,1.626,943.87,v2_no_mag7_diversify
 2026-11-27,Claude,1.626,965.26,v2_no_mag7_diversify
+2026-11-28,Gemini,0.903,1030.69,v2_no_mag7_diversify
+2026-11-28,ChatGPT,0.589,949.43,v2_no_mag7_diversify
+2026-11-28,Claude,0.198,967.17,v2_no_mag7_diversify
