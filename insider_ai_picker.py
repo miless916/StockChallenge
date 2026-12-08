@@ -81,7 +81,7 @@ STRATEGIES = AI_SOURCES + ["Finalists_EW", "Random"] + BENCHMARKS
 POSITIONS_FILE = "positions.csv"
 POSITION_COLUMNS = ["pick_date", "strategy", "ticker", "weight", "cost", "entry_price",
                     "shares", "target_exit_date", "status", "exit_date", "exit_price",
-                    "return_pct"]
+                    "last_price", "return_pct"]
 DAILY_FILE = "portfolio_daily.csv"
 DAILY_COLUMNS = ["date", "strategy", "positions", "open_positions", "invested",
                  "value", "return_pct"]
@@ -533,7 +533,8 @@ def open_positions(pick_date, picks, finalists, random_pick, closes):
         rows.append({"pick_date": pick_date.isoformat(), "strategy": strategy, "ticker": ticker,
                      "weight": round(weight, 4), "cost": round(cost, 4), "entry_price": round(price, 4),
                      "shares": round(cost / price, 6), "target_exit_date": target, "status": "open",
-                     "exit_date": None, "exit_price": None, "return_pct": None})
+                     "exit_date": None, "exit_price": None,
+                     "last_price": round(price, 4), "return_pct": 0.0})
     return pd.DataFrame(rows, columns=POSITION_COLUMNS)
 
 
@@ -548,8 +549,11 @@ def mark_to_market(positions, today):
         t = positions.at[idx, "ticker"]
         if t not in closes:
             continue
+        px = closes[t][0]
+        # Open positions carry their current (mark-to-market) price and return.
+        positions.at[idx, "last_price"] = round(px, 4)
+        positions.at[idx, "return_pct"] = round((px / positions.at[idx, "entry_price"] - 1) * 100, 2) + 0.0
         if date.fromisoformat(str(positions.at[idx, "target_exit_date"])) <= today:
-            px = closes[t][0]
             positions.at[idx, "status"] = "closed"
             positions.at[idx, "exit_date"] = today.isoformat()
             positions.at[idx, "exit_price"] = round(px, 4)

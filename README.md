@@ -9,6 +9,16 @@ held for three months and compared against simple controls.
 **The question:** does an LLM reading fundamentals and price data pick better
 insider-buying stocks than a mechanical rule or a coin flip?
 
+## Results so far
+
+Updated automatically after every run.
+
+<!-- RESULTS:START -->
+*No positions yet. The first picks are made on Monday, December 7, 2026.*
+<!-- RESULTS:END -->
+
+**How to read it.** Each AI's pick is compared with the SPY and finalist-basket picks made on the same day. "Beat basket" is the clearest test of whether the final AI step adds anything. With two picks a week, expect dozens of picks, roughly six months in, before the differences mean much.
+
 ## How it works
 
 The GitHub Action runs every weekday after the close. On **Mondays and
@@ -39,6 +49,7 @@ and closes any that have reached the three-month hold.
 | `portfolio_daily.csv` | Each strategy's invested capital, current value and return, by day |
 | `picks_log.csv` | One row per pick day: finalists, each AI's pick and confidence, the random pick |
 | `picks/YYYY-MM-DD.md` | That day's full write-up: each AI's thesis, the finalists, and the candidate table |
+| `RESULTS.md`, `charts/performance.png` | The leaderboard, the performance chart and every pick's return, rebuilt by `report.py` after each run |
 
 ## Running it
 
