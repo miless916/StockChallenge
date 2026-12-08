@@ -14,7 +14,20 @@ insider-buying stocks than a mechanical rule or a coin flip?
 Updated automatically after every run.
 
 <!-- RESULTS:START -->
-*No positions yet. The first picks are made on Monday, December 7, 2026.*
+![Performance](charts/performance.png)
+
+| Strategy | Picks | Closed | Return on capital | Avg return / pick | Hit rate | Avg vs SPY | Beat SPY | Avg vs basket | Beat basket |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Claude** | 1 | 0 | +0.0% | +0.0% | 0% | +0.0% | 0% | +0.0% | 0% |
+| **Gemini** | 1 | 0 | +0.0% | +0.0% | 0% | +0.0% | 0% | +0.0% | 0% |
+| Finalists_EW | 1 | 0 | +0.0% | +0.0% | 0% | +0.0% | 0% | – | – |
+| Random | 1 | 0 | +0.0% | +0.0% | 0% | +0.0% | 0% | +0.0% | 0% |
+| SPY | 1 | 0 | +0.0% | +0.0% | 0% | – | – | +0.0% | 0% |
+| IWM | 1 | 0 | +0.0% | +0.0% | 0% | +0.0% | 0% | +0.0% | 0% |
+
+*As of the 2026-12-07 close. Open positions are marked to market. "Basket" is Finalists_EW, all 3 finalists in equal weight. "vs" columns compare picks made on the same day. Hit rate is the share of picks with a positive return.*
+
+Every pick and its return: [RESULTS.md](RESULTS.md).
 <!-- RESULTS:END -->
 
 **How to read it.** Each AI's pick is compared with the SPY and finalist-basket picks made on the same day. "Beat basket" is the clearest test of whether the final AI step adds anything. With two picks a week, expect dozens of picks, roughly six months in, before the differences mean much.
