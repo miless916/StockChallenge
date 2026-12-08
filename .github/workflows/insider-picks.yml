@@ -1,0 +1,53 @@
+name: Insider AI Picks
+
+on:
+  schedule:
+    # 21:30 UTC on weekdays (about 4:30pm ET, after the close). The script
+    # makes new picks only on Monday and Thursday; other days it just marks
+    # positions to market and closes any that reached the 3-month hold.
+    - cron: '30 21 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      force_pick:
+        description: 'Make picks today even if it is not Monday/Thursday'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write  # lets the workflow commit the updated logs back
+
+concurrency:
+  group: insider-picks
+  cancel-in-progress: false
+
+jobs:
+  run-picks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run insider AI picker
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FORCE_PICK: ${{ inputs.force_pick && '1' || '0' }}
+        run: python insider_ai_picker.py
+
+      - name: Commit and push updated logs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add positions.csv portfolio_daily.csv picks_log.csv
+          if [ -d picks ]; then git add picks; fi
+          git diff --staged --quiet || git commit -m "Insider picks update $(date +'%Y-%m-%d')"
+          git push
