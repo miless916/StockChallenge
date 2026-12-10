@@ -345,14 +345,27 @@ def ask_claude(prompt):
 def ask_chatgpt(prompt):
     from openai import OpenAI
 
+    client = OpenAI(api_key=os.environ["OPENAI_API_KEY"].strip(), timeout=300.0)
+    base = dict(model=OPENAI_MODEL, messages=[{"role": "user", "content": prompt}],
+                # Reasoning tokens count against this limit; a small limit can leave no room
+                # for the visible answer, which comes back empty.
+                max_completion_tokens=32000)
+
     def _call():
-        client = OpenAI(api_key=os.environ["OPENAI_API_KEY"].strip(), timeout=300.0)
-        response = client.chat.completions.create(
-            model=OPENAI_MODEL,
-            messages=[{"role": "user", "content": prompt}],
-            max_completion_tokens=8000,
-        )
-        return response.choices[0].message.content
+        try:
+            response = client.chat.completions.create(
+                **base, response_format={"type": "json_object"}, reasoning_effort="medium")
+        except Exception as e:
+            if getattr(e, "status_code", None) != 400:
+                raise
+            print(f"  ChatGPT rejected JSON mode / reasoning_effort ({e}); retrying without them")
+            response = client.chat.completions.create(**base)
+        choice = response.choices[0]
+        text = choice.message.content
+        if not text:
+            usage = getattr(response, "usage", None)
+            raise RuntimeError(f"ChatGPT returned no text (finish_reason={choice.finish_reason}, usage={usage})")
+        return text
 
     return _retry_call(_call, "ChatGPT")
 
@@ -385,13 +398,21 @@ def _mock_ai(source, prompt):
 ASKERS = {"Claude": ask_claude, "ChatGPT": ask_chatgpt, "Gemini": ask_gemini}
 
 
+LAST_ERROR = {}   # source -> error from the most recent call
+FAILURES = {}     # source -> why it ended up with no pick today, for the write-up
+
+
 def ask(source, prompt):
     if MOCK_AI:
+        if os.environ.get("MOCK_FAIL") == source:
+            LAST_ERROR[source] = "mock failure"
+            return None
         return _mock_ai(source, prompt)
     try:
         return ASKERS[source](prompt)
     except Exception as e:
         print(f"  [{source} error]\n{_describe_exception(e)}")
+        LAST_ERROR[source] = f"{type(e).__name__}: {e}"
         return None
 
 
@@ -463,14 +484,22 @@ def get_ai_picks(finalists, today):
     valid = {c["ticker"] for c in finalists}
     picks = {}
     print("\nStage 3: each AI picks one finalist")
+    retry_note = ("\n\nIMPORTANT: your previous reply could not be used. Reply with only the JSON object "
+                  f"described above, and the ticker must be exactly one of: {', '.join(sorted(valid))}.")
     for source in AI_SOURCES:
-        reply = ask(source, prompt)
-        parsed = _extract_json(reply) or {}
-        t = str(parsed.get("ticker", "")).upper().replace(".", "-")
+        for attempt in (1, 2):
+            reply = ask(source, prompt if attempt == 1 else prompt + retry_note)
+            parsed = _extract_json(reply) or {}
+            t = str(parsed.get("ticker", "")).upper().strip().replace(".", "-")
+            if t in valid:
+                break
+            reason = LAST_ERROR.pop(source, None) or f"invalid reply: {str(reply)[:300]!r}"
+            print(f"  {source} attempt {attempt}: no valid pick ({reason})")
+            FAILURES[source] = reason
         if t not in valid:
-            print(f"  {source}: no valid pick (reply: {str(reply)[:200]!r})")
             picks[source] = None
             continue
+        FAILURES.pop(source, None)
         try:
             conf = max(1, min(10, int(parsed.get("confidence"))))
         except (TypeError, ValueError):
@@ -593,6 +622,9 @@ def write_pick_report(today, candidates, finalists, reasons, picks, random_pick)
     for s in AI_SOURCES:
         p = picks.get(s)
         lines.append(f"| {s} | {p['ticker'] if p else 'no valid pick'} | {p['confidence'] if p else ''} |")
+    for s in AI_SOURCES:
+        if not picks.get(s) and s in FAILURES:
+            lines += ["", f"*{s} made no pick after two attempts: {FAILURES[s]}*"]
     lines += ["", f"Random control: **{random_pick}**", ""]
     for s in AI_SOURCES:
         p = picks.get(s)
