@@ -1,3 +1,4 @@
 date,n_candidates,finalists,claude_pick,claude_conf,chatgpt_pick,chatgpt_conf,gemini_pick,gemini_conf,random_pick
 2026-12-07,12,UVV ABTC GPRE,GPRE,4,,,ABTC,7,ABTC
 2026-12-17,12,RBCAA MTDR LRN,RBCAA,5,,,RBCAA,8,LRN
+2026-12-21,12,FSCO IESC XPRO,IESC,5,,,IESC,7,FSCO
