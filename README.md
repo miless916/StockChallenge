@@ -18,14 +18,14 @@ Updated automatically after every run.
 
 | Strategy | Picks | Closed | Return on capital | Avg return / pick | Hit rate | Avg vs SPY | Beat SPY | Avg vs basket | Beat basket |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **Claude** | 4 | 0 | – | +0.0% | 0% | +0.0% | 0% | +0.1% | 25% |
-| **Gemini** | 4 | 0 | – | +0.0% | 0% | +0.0% | 0% | +0.1% | 25% |
-| Finalists_EW | 4 | 0 | – | -0.1% | 0% | -0.1% | 0% | – | – |
-| Random | 4 | 0 | – | -0.4% | 0% | -0.4% | 0% | -0.3% | 0% |
-| SPY | 4 | 0 | – | +0.0% | 0% | – | – | +0.1% | 25% |
-| IWM | 4 | 0 | – | +0.0% | 0% | +0.0% | 0% | +0.1% | 25% |
+| **Claude** | 4 | 0 | – | -1.1% | 0% | -2.8% | 0% | -0.8% | 25% |
+| **Gemini** | 4 | 0 | – | -1.9% | 0% | -3.6% | 0% | -1.6% | 0% |
+| Finalists_EW | 4 | 0 | – | -0.3% | 25% | -2.0% | 0% | – | – |
+| Random | 4 | 0 | – | -1.3% | 25% | -3.0% | 0% | -1.0% | 25% |
+| SPY | 4 | 0 | – | +1.7% | 75% | – | – | +2.0% | 75% |
+| IWM | 4 | 0 | – | +0.0% | 50% | -1.7% | 0% | +0.3% | 50% |
 
-*As of the 2026-12-24 close. Open positions are marked to market. "Basket" is Finalists_EW, all 3 finalists in equal weight. "vs" columns compare picks made on the same day. Hit rate is the share of picks with a positive return.*
+*As of the 2026-12-25 close. Open positions are marked to market. "Basket" is Finalists_EW, all 3 finalists in equal weight. "vs" columns compare picks made on the same day. Hit rate is the share of picks with a positive return.*
 
 Every pick and its return: [RESULTS.md](RESULTS.md).
 <!-- RESULTS:END -->
